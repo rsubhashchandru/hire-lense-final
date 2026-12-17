@@ -1,0 +1,203 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidUserCreate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.email is string && data.email.size() > 0 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 120
+        && data.role == 'developer'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidUserUpdate(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == existing().uid
+        && data.email == existing().email
+        && data.role == existing().role
+        && data.createdAt == existing().createdAt
+        && data.displayName is string && data.displayName.size() > 0 && data.displayName.size() <= 120
+        && data.updatedAt == request.time;
+    }
+
+    function isValidChallenge(data, challengeId) {
+      return data.keys().hasAll(['id', 'title', 'roleTitle', 'difficulty', 'description', 'skills', 'requirements', 'deadline', 'status', 'createdBy', 'createdAt'])
+        && data.keys().hasOnly(['id', 'title', 'roleTitle', 'category', 'difficulty', 'description', 'skills', 'requirements', 'deadline', 'status', 'createdBy', 'createdAt'])
+        && data.id == challengeId
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 120
+        && data.roleTitle is string && data.roleTitle.size() >= 2 && data.roleTitle.size() <= 100
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && data.difficulty in ['Medium', 'Hard']
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
+        && data.skills is list && data.skills.size() > 0 && data.skills.size() <= 12 && data.skills[0] is string
+        && data.requirements is list && data.requirements.size() > 0 && data.requirements.size() <= 10 && data.requirements[0] is string
+        && data.deadline is string && data.deadline.size() > 0 && data.deadline.size() <= 40
+        && data.status in ['Open', 'Closed']
+        && data.createdBy == request.auth.uid
+        && data.createdAt == request.time;
+    }
+
+    function isValidSubmissionCreate(data, submissionId) {
+      return data.keys().hasAll(['id', 'userId', 'challengeId', 'repoUrl', 'consentConfirmed', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'challengeId', 'repoUrl', 'commitSha', 'consentConfirmed', 'status', 'createdAt', 'updatedAt'])
+        && data.id == submissionId
+        && data.userId == request.auth.uid
+        && isValidId(data.challengeId)
+        && data.repoUrl is string && data.repoUrl.size() >= 19 && data.repoUrl.size() <= 300
+        && (!('commitSha' in data) || (data.commitSha is string && data.commitSha.size() <= 40))
+        && data.consentConfirmed == true
+        && data.status == 'Submitted'
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSubmissionAppealUpdate(data, submissionId) {
+      return data.keys().hasAll(['id', 'userId', 'challengeId', 'repoUrl', 'consentConfirmed', 'status', 'createdAt', 'updatedAt', 'appealText'])
+        && data.keys().hasOnly(['id', 'userId', 'challengeId', 'repoUrl', 'commitSha', 'consentConfirmed', 'status', 'createdAt', 'updatedAt', 'appealText'])
+        && data.id == submissionId
+        && data.userId == existing().userId
+        && data.challengeId == existing().challengeId
+        && data.repoUrl == existing().repoUrl
+        && data.consentConfirmed == existing().consentConfirmed
+        && data.status == existing().status
+        && data.createdAt == existing().createdAt
+        && data.appealText is string && data.appealText.size() > 0 && data.appealText.size() <= 2000
+        && data.updatedAt == request.time;
+    }
+
+    function isValidReview(data, reviewId) {
+      return data.keys().hasAll(['id', 'submissionId', 'submissionOwnerId', 'reviewerId', 'correctness', 'structure', 'documentation', 'edgeCases', 'innovation', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['id', 'submissionId', 'submissionOwnerId', 'reviewerId', 'correctness', 'structure', 'documentation', 'edgeCases', 'innovation', 'comment', 'createdAt'])
+        && data.id == reviewId
+        && isValidId(data.submissionId)
+        && isValidId(data.submissionOwnerId)
+        && data.reviewerId == request.auth.uid
+        && data.submissionOwnerId != request.auth.uid
+        && data.correctness is number && data.correctness >= 1 && data.correctness <= 5
+        && data.structure is number && data.structure >= 1 && data.structure <= 5
+        && data.documentation is number && data.documentation >= 1 && data.documentation <= 5
+        && data.edgeCases is number && data.edgeCases >= 1 && data.edgeCases <= 5
+        && data.innovation is number && data.innovation >= 1 && data.innovation <= 5
+        && data.comment is string && data.comment.size() > 0 && data.comment.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    function isValidNotificationUpdate(data, notifId) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'body', 'read', 'createdAt'])
+        && data.keys().hasOnly(['id', 'userId', 'title', 'body', 'read', 'createdAt'])
+        && data.id == notifId
+        && data.userId == existing().userId
+        && data.title == existing().title
+        && data.body == existing().body
+        && data.createdAt == existing().createdAt
+        && data.read is bool;
+    }
+
+    function isValidPassport(data, passportId) {
+      return data.keys().hasAll(['id', 'userId', 'isPublic', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'isPublic', 'updatedAt'])
+        && data.id == passportId
+        && data.userId == request.auth.uid
+        && data.isPublic is bool
+        && data.updatedAt == request.time;
+    }
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connectivity probe document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // User profiles: owner-only read; users cannot self-assign reviewer/recruiter roles
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserCreate(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId) && isValidUserUpdate(incoming(), userId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt']);
+    }
+
+    // Challenges: signed-in read; creation enforced through server API recruiter check
+    match /challenges/{challengeId} {
+      allow get: if isValidId(challengeId) && isSignedIn();
+      allow list: if isSignedIn();
+    }
+
+    // Submissions: owner read/create/appeal; scores forbidden from client SDK
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isSignedIn() && existing().userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isValidId(submissionId) && isSignedIn() && isValidSubmissionCreate(incoming(), submissionId)
+        && exists(/databases/$(database)/documents/challenges/$(incoming().challengeId));
+      allow update: if isValidId(submissionId) && isOwner(existing().userId)
+        && isValidSubmissionAppealUpdate(incoming(), submissionId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['appealText', 'updatedAt']);
+    }
+
+    // Reviews: read own reviews only; creation enforced through server API reviewer & self-review checks
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && isSignedIn() && existing().reviewerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.reviewerId == request.auth.uid;
+    }
+
+    // Invitations: candidate or recruiter reads own invitations
+    match /invitations/{invitationId} {
+      allow get: if isValidId(invitationId) && isSignedIn()
+        && (existing().candidateId == request.auth.uid || existing().recruiterId == request.auth.uid);
+      allow list: if isSignedIn() && resource.data.candidateId == request.auth.uid;
+    }
+
+    // Notifications: user-scoped read & mark-read
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isOwner(existing().userId);
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow update: if isValidId(notificationId) && isOwner(existing().userId)
+        && isValidNotificationUpdate(incoming(), notificationId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+    }
+
+    // Passports: private by default; public read only when isPublic == true
+    match /passports/{passportId} {
+      allow get: if isValidId(passportId) && (existing().isPublic == true || isOwner(existing().userId));
+      allow create: if isValidId(passportId) && isSignedIn() && isValidPassport(incoming(), passportId);
+      allow update: if isValidId(passportId) && isOwner(existing().userId)
+        && isValidPassport(incoming(), passportId)
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isPublic', 'updatedAt']);
+      allow delete: if isValidId(passportId) && isOwner(existing().userId);
+    }
+
+    // Server-only quiz answer keys: never readable or writable by clients
+    match /quiz_keys/{submissionId} {
+      allow read, write: if false;
+    }
+  }
+}

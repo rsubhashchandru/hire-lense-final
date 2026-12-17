@@ -1,0 +1,6 @@
+{
+  "name": "HireLens — Challenge Detail & Submission",
+  "description": "Developer challenge detail, repository submission, CodePrint static analysis, and evaluation tracker for HireLens.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

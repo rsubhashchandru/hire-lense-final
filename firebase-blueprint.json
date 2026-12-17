@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered HireLens user profile with server-verified role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["developer", "reviewer", "recruiter"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "Engineering assessment challenge created by a recruiter.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "difficulty": { "type": "string", "enum": ["Medium", "Hard"] },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "skills": { "type": "array", "maxLength": 12 },
+        "requirements": { "type": "array", "maxLength": 10 },
+        "deadline": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Open", "Closed"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "roleTitle", "difficulty", "description", "skills", "requirements", "deadline", "status", "createdBy", "createdAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Developer challenge submission, status, and server-computed scores.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "challengeId": { "type": "string", "maxLength": 128 },
+        "repoUrl": { "type": "string", "maxLength": 300 },
+        "commitSha": { "type": "string", "maxLength": 40 },
+        "resolvedSha": { "type": "string", "maxLength": 40 },
+        "consentConfirmed": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Analysed", "Quiz done", "Speaking done", "In review", "Third review", "Flagged", "Verified", "Analysis failed"]
+        },
+        "isFlagged": { "type": "boolean" },
+        "appealText": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "challengeId", "repoUrl", "consentConfirmed", "status", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Human peer review scoring the five rubric criteria.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "submissionOwnerId": { "type": "string", "maxLength": 128 },
+        "reviewerId": { "type": "string", "maxLength": 128 },
+        "correctness": { "type": "number" },
+        "structure": { "type": "number" },
+        "documentation": { "type": "number" },
+        "edgeCases": { "type": "number" },
+        "innovation": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "submissionId", "submissionOwnerId", "reviewerId", "correctness", "structure", "documentation", "edgeCases", "innovation", "comment", "createdAt"]
+    },
+    "Invitation": {
+      "title": "Invitation",
+      "description": "Interview invitation sent by a recruiter to a developer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "maxLength": 128 },
+        "recruiterId": { "type": "string", "maxLength": 128 },
+        "submissionId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 40 },
+        "time": { "type": "string", "maxLength": 40 },
+        "meetingLink": { "type": "string", "maxLength": 300 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "candidateId", "recruiterId", "submissionId", "date", "time", "meetingLink", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification scoped to a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "body": { "type": "string", "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "body", "read", "createdAt"]
+    },
+    "Passport": {
+      "title": "Passport",
+      "description": "HireLens verified passport with owner privacy controls.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "isPublic", "updatedAt"]
+    },
+    "QuizKey": {
+      "title": "QuizKey",
+      "description": "Server-only repository quiz answer key (never readable from client).",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["submissionId"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles; role immutable to client self-elevation."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Open engineering challenges."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Candidate repository submissions; scores cannot be written by clients."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Peer reviews preventing self-review and duplicate review."
+    },
+    "/invitations/{invitationId}": {
+      "schema": { "$ref": "#/entities/Invitation" },
+      "description": "Recruiter interview invitations."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/passports/{passportId}": {
+      "schema": { "$ref": "#/entities/Passport" },
+      "description": "Developer passports, private unless published by owner."
+    },
+    "/quiz_keys/{submissionId}": {
+      "schema": { "$ref": "#/entities/QuizKey" },
+      "description": "Locked collection for server-only quiz answer keys."
+    }
+  }
+}

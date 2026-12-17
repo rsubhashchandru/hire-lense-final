@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-sage: #8CA89C;
+  --color-sage-deep: #5E7E71;
+  --color-accent: #FDE047;
+  --color-on-accent: #14201B;
+  --color-verified: #0F766E;
+  --color-on-verified: #FFFFFF;
+  --color-verified-container: #CCFBF1;
+  --color-on-verified-container: #115E59;
+  --color-pending: #B45309;
+  --color-on-pending: #FFFFFF;
+  --color-pending-container: #FEF3C7;
+  --color-on-pending-container: #78350F;
+  --color-flagged: #BA1A1A;
+  --color-on-flagged: #FFFFFF;
+  --color-flagged-container: #FFDAD6;
+  --color-on-flagged-container: #93000A;
+
+  --color-light-primary: #436256;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #5C7B6F;
+  --color-light-on-primary-container: #F5FFF8;
+  --color-light-secondary: #55615B;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #D8E6DE;
+  --color-light-on-secondary-container: #16211D;
+  --color-light-tertiary: #14201B;
+  --color-light-on-tertiary: #FFFFFF;
+  --color-light-tertiary-container: #E7F4EC;
+  --color-light-on-tertiary-container: #14201B;
+  --color-light-error: #BA1A1A;
+  --color-light-on-error: #FFFFFF;
+  --color-light-error-container: #FFDAD6;
+  --color-light-on-error-container: #93000A;
+  --color-light-background: #F4F7F5;
+  --color-light-on-background: #1A1C1B;
+  --color-light-surface: #F4F7F5;
+  --color-light-surface-dim: #DADAD8;
+  --color-light-surface-bright: #FAF9F7;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #EDF2EE;
+  --color-light-surface-container: #E3EBE6;
+  --color-light-surface-container-high: #D8E6DE;
+  --color-light-surface-container-highest: #CEDCD4;
+  --color-light-on-surface: #1A1C1B;
+  --color-light-surface-variant: #DDE4DF;
+  --color-light-on-surface-variant: #414845;
+  --color-light-outline: #727975;
+  --color-light-outline-variant: #C1C8C3;
+  --color-light-inverse-surface: #16211D;
+  --color-light-inverse-on-surface: #F1F1EE;
+  --color-light-inverse-primary: #ACCEBF;
+
+  --color-dark-primary: #ACCEBF;
+  --color-dark-on-primary: #17362C;
+  --color-dark-primary-container: #2E4D42;
+  --color-dark-on-primary-container: #D6F9E9;
+  --color-dark-secondary: #BCCAC2;
+  --color-dark-on-secondary: #27332E;
+  --color-dark-secondary-container: #27332E;
+  --color-dark-on-secondary-container: #D8E6DE;
+  --color-dark-tertiary: #FDE047;
+  --color-dark-on-tertiary: #14201B;
+  --color-dark-tertiary-container: #3D4944;
+  --color-dark-on-tertiary-container: #F3FFF8;
+  --color-dark-error: #FFB4AB;
+  --color-dark-on-error: #690005;
+  --color-dark-error-container: #93000A;
+  --color-dark-on-error-container: #FFDAD6;
+  --color-dark-background: #121715;
+  --color-dark-on-background: #E3E2E0;
+  --color-dark-surface: #121715;
+  --color-dark-surface-dim: #0D110F;
+  --color-dark-surface-bright: #2A332F;
+  --color-dark-surface-container-lowest: #0D110F;
+  --color-dark-surface-container-low: #18201D;
+  --color-dark-surface-container: #1E2824;
+  --color-dark-surface-container-high: #27332E;
+  --color-dark-surface-container-highest: #313F39;
+  --color-dark-on-surface: #E3E2E0;
+  --color-dark-surface-variant: #414845;
+  --color-dark-on-surface-variant: #C1C8C3;
+  --color-dark-outline: #8B928E;
+  --color-dark-outline-variant: #414845;
+  --color-dark-inverse-surface: #E3E2E0;
+  --color-dark-inverse-on-surface: #1A1C1B;
+  --color-dark-inverse-primary: #436256;
+
+  --font-display: "Poppins", sans-serif;
+  --font-headline: "Poppins", sans-serif;
+  --font-title: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+  --font-label: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  body {
+    @apply bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    @apply outline-2 outline-offset-2 outline-light-primary dark:outline-dark-primary;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-enter {
+  animation: fadeSlideUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-enter {
+    animation: none !important;
+  }
+}
